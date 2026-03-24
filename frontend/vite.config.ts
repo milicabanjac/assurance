@@ -25,6 +25,9 @@ export default ({ mode }: ConfigEnv) => {
     server: {
       open: true,
       port: 3001,
+      fs: {
+        allow: ['..'],
+      },
     },
     preview: {
       port: 3001,
