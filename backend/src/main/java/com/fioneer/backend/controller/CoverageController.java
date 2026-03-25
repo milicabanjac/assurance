@@ -10,8 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/coverages")
 @Tag(name = "Coverages", description = "API for managing coverages")
@@ -35,15 +33,6 @@ public class CoverageController {
     public ResponseEntity<CoverageDTO> getCoverageById(@PathVariable Long id) {
         CoverageDTO coverage = coverageService.getCoverageById(id);
         return ResponseEntity.ok(coverage);
-    }
-
-    @GetMapping
-    @Operation(summary = "Get coverages by accumulation ID")
-    public ResponseEntity<List<CoverageDTO>> getCoveragesByAccumulationId(
-            @RequestParam Long accumulationId
-    ) {
-        List<CoverageDTO> coverages = coverageService.getCoveragesByAccumulationId(accumulationId);
-        return ResponseEntity.ok(coverages);
     }
 
     @PutMapping("/{id}")

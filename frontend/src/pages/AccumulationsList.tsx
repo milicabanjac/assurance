@@ -35,10 +35,13 @@ export const AccumulationsList = () => {
   const [statusFilter, setStatusFilter] = useState<AccumulationStatus | ''>('')
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [sortBy, setSortBy] = useState('id')
+  const [sortDirection, setSortDirection] = useState<'ASC' | 'DESC'>('ASC')
+  const [searchTrigger, setSearchTrigger] = useState(0)
 
   useEffect(() => {
     loadAccumulations()
-  }, [page, pageSize, nameFilter, classFilter, statusFilter])
+  }, [page, pageSize, classFilter, statusFilter, sortBy, sortDirection, searchTrigger])
 
   // Refresh when navigating back after creating/updating
   useEffect(() => {
@@ -56,8 +59,8 @@ export const AccumulationsList = () => {
         status: statusFilter || undefined,
         page,
         size: pageSize,
-        sortBy: 'id',
-        sortDirection: 'ASC'
+        sortBy,
+        sortDirection
       })
       setAccumulations(response.content)
       setTotalElements(response.totalElements)
@@ -70,7 +73,7 @@ export const AccumulationsList = () => {
 
   const handleSearch = () => {
     setPage(0)
-    loadAccumulations()
+    setSearchTrigger(t => t + 1)
   }
 
   const handleDelete = async () => {
@@ -175,9 +178,9 @@ export const AccumulationsList = () => {
           onChange={(e: any) => setClassFilter(e.detail.selectedOption.value)}
           style={{ width: '200px' }}
         >
-          <Option value="">All Classes</Option>
+          <Option value="" selected={classFilter === ''}>All Classes</Option>
           {Object.values(ClassOfBusiness).map((cls) => (
-            <Option key={cls} value={cls}>
+            <Option key={cls} value={cls} selected={classFilter === cls}>
               {cls}
             </Option>
           ))}
@@ -186,14 +189,30 @@ export const AccumulationsList = () => {
           onChange={(e: any) => setStatusFilter(e.detail.selectedOption.value)}
           style={{ width: '200px' }}
         >
-          <Option value="">All Statuses</Option>
+          <Option value="" selected={statusFilter === ''}>All Statuses</Option>
           {Object.values(AccumulationStatus).map((status) => (
-            <Option key={status} value={status}>
+            <Option key={status} value={status} selected={statusFilter === status}>
               {status}
             </Option>
           ))}
         </Select>
         <Button onClick={handleSearch}>Search</Button>
+        <Select
+          onChange={(e: any) => { setSortBy(e.detail.selectedOption.value); setPage(0) }}
+          style={{ width: '180px' }}
+        >
+          <Option value="id" selected={sortBy === 'id'}>Sort: ID</Option>
+          <Option value="name" selected={sortBy === 'name'}>Sort: Name</Option>
+          <Option value="classOfBusiness" selected={sortBy === 'classOfBusiness'}>Sort: Class</Option>
+          <Option value="status" selected={sortBy === 'status'}>Sort: Status</Option>
+        </Select>
+        <Select
+          onChange={(e: any) => { setSortDirection(e.detail.selectedOption.value); setPage(0) }}
+          style={{ width: '150px' }}
+        >
+          <Option value="ASC" selected={sortDirection === 'ASC'}>&#8593; Ascending</Option>
+          <Option value="DESC" selected={sortDirection === 'DESC'}>&#8595; Descending</Option>
+        </Select>
       </FlexBox>
 
       {accumulations.length === 0 ? (

@@ -10,12 +10,18 @@ import {
   Label,
   Tag,
   Card,
-  CardHeader
+  CardHeader,
+  DynamicPage,
+  DynamicPageTitle,
+  DynamicPageHeader,
+  Title,
+  IllustratedMessage
 } from '@ui5/webcomponents-react'
 import '@ui5/webcomponents-icons/dist/add.js'
 import '@ui5/webcomponents-icons/dist/delete.js'
 import '@ui5/webcomponents-icons/dist/edit.js'
 import '@ui5/webcomponents-icons/dist/navigation-left-arrow.js'
+import '@ui5/webcomponents-fiori/dist/illustrations/UnableToLoad.js'
 import { accumulationsApi, coveragesApi } from 'services/api'
 import { Accumulation } from 'types'
 import { getStatusColorScheme } from 'utils/statusUtils'
@@ -81,7 +87,15 @@ export const AccumulationDetails = () => {
   }
 
   if (!accumulation) {
-    return <div style={{ padding: '2rem' }}>Accumulation not found</div>
+    return (
+      <FlexBox justifyContent="Center" alignItems="Center" style={{ height: '100%' }}>
+        <IllustratedMessage
+          name="UnableToLoad"
+          titleText="Accumulation Not Found"
+          subtitleText="The requested accumulation could not be loaded."
+        />
+      </FlexBox>
+    )
   }
 
   const columns = [
@@ -118,12 +132,12 @@ export const AccumulationDetails = () => {
 
   return (
     <>
-      <div style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-        <Card header={
-          <CardHeader
-            titleText={accumulation.name}
-            action={
-              <FlexBox style={{ gap: '0.5rem' }}>
+      <DynamicPage
+        titleArea={
+          <DynamicPageTitle
+            heading={<Title>{accumulation.name}</Title>}
+            navigationBar={
+              <FlexBox style={{ gap: '0.5rem' }} justifyContent="End">
                 <Button icon="navigation-left-arrow" onClick={() => navigate('/accumulations')}>
                   Back
                 </Button>
@@ -139,8 +153,9 @@ export const AccumulationDetails = () => {
               </FlexBox>
             }
           />
-        }>
-          <div style={{ padding: '1rem' }}>
+        }
+        headerArea={
+          <DynamicPageHeader>
             <FlexBox wrap="Wrap" style={{ gap: '2rem', alignItems: 'flex-start' }}>
               <div>
                 <Label>Status</Label>
@@ -163,25 +178,27 @@ export const AccumulationDetails = () => {
                 </div>
               )}
             </FlexBox>
-          </div>
-        </Card>
-
-        <Card header={<CardHeader titleText="Coverages" />}>
-          <div style={{ padding: '1rem' }}>
-            {accumulation.coverages && accumulation.coverages.length > 0 ? (
-              <AnalyticalTable
-                data={accumulation.coverages}
-                columns={columns}
-                minRows={5}
-              />
-            ) : (
-              <div style={{ padding: '2rem', textAlign: 'center', background: '#f5f5f5', borderRadius: '4px' }}>
-                No coverages yet. Click "Add Coverage" to create one.
-              </div>
-            )}
-          </div>
-        </Card>
-      </div>
+          </DynamicPageHeader>
+        }
+      >
+        <div style={{ padding: '1rem' }}>
+          <Card header={<CardHeader titleText="Coverages" />}>
+            <div style={{ padding: '1rem' }}>
+              {accumulation.coverages && accumulation.coverages.length > 0 ? (
+                <AnalyticalTable
+                  data={accumulation.coverages}
+                  columns={columns}
+                  minRows={5}
+                />
+              ) : (
+                <div style={{ padding: '2rem', textAlign: 'center', background: '#f5f5f5', borderRadius: '4px' }}>
+                  No coverages yet. Click "Add Coverage" to create one.
+                </div>
+              )}
+            </div>
+          </Card>
+        </div>
+      </DynamicPage>
 
       <Dialog
         open={deleteDialogOpen}

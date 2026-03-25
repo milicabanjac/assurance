@@ -1,6 +1,7 @@
 package com.fioneer.backend.dto;
 
 import com.fioneer.backend.model.ClassOfBusiness;
+import com.fioneer.backend.model.Coverage;
 
 import java.math.BigDecimal;
 
@@ -10,10 +11,19 @@ public class CoverageDTO {
     private BigDecimal sumInsured;
     private ClassOfBusiness classOfBusiness;
     private Long accumulationId;
-    private String accumulationName;
 
     // Constructors
     public CoverageDTO() {
+    }
+
+    public static CoverageDTO from(Coverage coverage) {
+        CoverageDTO dto = new CoverageDTO();
+        dto.setId(coverage.getId());
+        dto.setName(coverage.getName());
+        dto.setSumInsured(coverage.getSumInsured());
+        dto.setClassOfBusiness(coverage.getClassOfBusiness());
+        dto.setAccumulationId(coverage.getAccumulation().getId());
+        return dto;
     }
 
     // Getters and Setters
@@ -55,13 +65,5 @@ public class CoverageDTO {
 
     public void setAccumulationId(Long accumulationId) {
         this.accumulationId = accumulationId;
-    }
-
-    public String getAccumulationName() {
-        return accumulationName;
-    }
-
-    public void setAccumulationName(String accumulationName) {
-        this.accumulationName = accumulationName;
     }
 }

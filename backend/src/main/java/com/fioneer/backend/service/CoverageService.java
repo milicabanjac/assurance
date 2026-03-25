@@ -6,14 +6,15 @@ import com.fioneer.backend.model.Accumulation;
 import com.fioneer.backend.model.Coverage;
 import com.fioneer.backend.repository.AccumulationRepository;
 import com.fioneer.backend.repository.CoverageRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 @Service
 public class CoverageService {
+
+    private static final Logger log = LoggerFactory.getLogger(CoverageService.class);
 
     private final CoverageRepository coverageRepository;
     private final AccumulationRepository accumulationRepository;
@@ -25,10 +26,13 @@ public class CoverageService {
 
     @Transactional
     public CoverageDTO createCoverage(CreateCoverageRequest request) {
+        log.info("Creating coverage '{}' for accumulation id: {}", request.getName(), request.getAccumulationId());
         Accumulation accumulation = accumulationRepository.findById(request.getAccumulationId())
                 .orElseThrow(() -> new IllegalArgumentException("Accumulation not found with id: " + request.getAccumulationId()));
 
         if (accumulation.getClassOfBusiness() != request.getClassOfBusiness()) {
+            log.warn("Class of business mismatch: coverage={}, accumulation={}",
+                    request.getClassOfBusiness(), accumulation.getClassOfBusiness());
             throw new IllegalArgumentException(
                     "Coverage class of business (" + request.getClassOfBusiness() + ") " +
                     "must match accumulation class of business (" + accumulation.getClassOfBusiness() + ")"
@@ -43,26 +47,20 @@ public class CoverageService {
         );
 
         coverage = coverageRepository.save(coverage);
-        return convertToDTO(coverage);
+        log.info("Created coverage with id: {}", coverage.getId());
+        return CoverageDTO.from(coverage);
     }
 
     @Transactional(readOnly = true)
     public CoverageDTO getCoverageById(Long id) {
         Coverage coverage = coverageRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Coverage not found with id: " + id));
-        return convertToDTO(coverage);
-    }
-
-    @Transactional(readOnly = true)
-    public List<CoverageDTO> getCoveragesByAccumulationId(Long accumulationId) {
-        List<Coverage> coverages = coverageRepository.findByAccumulationId(accumulationId);
-        return coverages.stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
+        return CoverageDTO.from(coverage);
     }
 
     @Transactional
     public CoverageDTO updateCoverage(Long id, CreateCoverageRequest request) {
+        log.info("Updating coverage with id: {}", id);
         Coverage coverage = coverageRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Coverage not found with id: " + id));
 
@@ -70,6 +68,8 @@ public class CoverageService {
                 .orElseThrow(() -> new IllegalArgumentException("Accumulation not found with id: " + request.getAccumulationId()));
 
         if (newAccumulation.getClassOfBusiness() != request.getClassOfBusiness()) {
+            log.warn("Class of business mismatch on update: coverage={}, accumulation={}",
+                    request.getClassOfBusiness(), newAccumulation.getClassOfBusiness());
             throw new IllegalArgumentException(
                     "Coverage class of business (" + request.getClassOfBusiness() + ") " +
                     "must match accumulation class of business (" + newAccumulation.getClassOfBusiness() + ")"
@@ -78,28 +78,23 @@ public class CoverageService {
 
         coverage.setName(request.getName());
         coverage.setSumInsured(request.getSumInsured());
+        coverage.setClassOfBusiness(request.getClassOfBusiness());
         coverage.setAccumulation(newAccumulation);
 
         coverage = coverageRepository.save(coverage);
-        return convertToDTO(coverage);
+        log.info("Updated coverage with id: {}", coverage.getId());
+        return CoverageDTO.from(coverage);
     }
 
     @Transactional
     public void deleteCoverage(Long id) {
+        log.info("Deleting coverage with id: {}", id);
         if (!coverageRepository.existsById(id)) {
+            log.warn("Coverage not found with id: {}", id);
             throw new IllegalArgumentException("Coverage not found with id: " + id);
         }
         coverageRepository.deleteById(id);
+        log.info("Deleted coverage with id: {}", id);
     }
 
-    private CoverageDTO convertToDTO(Coverage coverage) {
-        CoverageDTO dto = new CoverageDTO();
-        dto.setId(coverage.getId());
-        dto.setName(coverage.getName());
-        dto.setSumInsured(coverage.getSumInsured());
-        dto.setClassOfBusiness(coverage.getClassOfBusiness());
-        dto.setAccumulationId(coverage.getAccumulation().getId());
-        dto.setAccumulationName(coverage.getAccumulation().getName());
-        return dto;
-    }
 }

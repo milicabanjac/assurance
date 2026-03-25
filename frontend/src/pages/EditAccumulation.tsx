@@ -111,17 +111,8 @@ export const EditAccumulation = () => {
             </FormItem>
 
             <FormItem>
-              <Label>Class of Business *</Label>
-              <Select
-                onChange={(e: any) => setClassOfBusiness(e.detail.selectedOption.value)}
-                style={{ width: '100%' }}
-              >
-                {Object.values(ClassOfBusiness).map((cls) => (
-                  <Option key={cls} value={cls} selected={cls === classOfBusiness}>
-                    {cls}
-                  </Option>
-                ))}
-              </Select>
+              <Label>Class of Business (Read-only)</Label>
+              <Input value={classOfBusiness} readonly style={{ width: '100%' }} />
             </FormItem>
 
             <FormItem>

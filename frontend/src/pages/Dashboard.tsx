@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BusyIndicator, Card, CardHeader, FlexBox } from '@ui5/webcomponents-react'
+import { BusyIndicator, Card, CardHeader, FlexBox, MessageStrip } from '@ui5/webcomponents-react'
 import { BarChart, LineChart } from '@ui5/webcomponents-react-charts'
 import { analyticsApi } from 'services/api'
 import { StatusAverage, DailyCount } from 'types'
@@ -8,6 +8,7 @@ export const Dashboard = () => {
   const [loading, setLoading] = useState(true)
   const [statusData, setStatusData] = useState<StatusAverage[]>([])
   const [dailyData, setDailyData] = useState<DailyCount[]>([])
+  const [error, setError] = useState('')
 
   useEffect(() => {
     loadData()
@@ -16,14 +17,16 @@ export const Dashboard = () => {
   const loadData = async () => {
     try {
       setLoading(true)
+      setError('')
       const [status, daily] = await Promise.all([
         analyticsApi.getAverageSumByStatus(),
         analyticsApi.getDailyAccumulationCounts()
       ])
       setStatusData(status)
       setDailyData(daily)
-    } catch (error) {
-      console.error('Failed to load analytics data:', error)
+    } catch (err) {
+      console.error('Failed to load analytics data:', err)
+      setError('Failed to load dashboard data. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -50,6 +53,12 @@ export const Dashboard = () => {
   return (
     <div style={{ padding: '2rem', maxWidth: '1400px', margin: '0 auto' }}>
       <h1 style={{ marginBottom: '2rem' }}>Dashboard</h1>
+
+      {error && (
+        <MessageStrip design="Negative" style={{ marginBottom: '1.5rem' }}>
+          {error}
+        </MessageStrip>
+      )}
       
       <FlexBox wrap="Wrap" style={{ gap: '2rem' }}>
         <Card

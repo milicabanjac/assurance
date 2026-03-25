@@ -4,6 +4,8 @@ import com.fioneer.backend.dto.DailyCountDTO;
 import com.fioneer.backend.dto.StatusAverageDTO;
 import com.fioneer.backend.model.AccumulationStatus;
 import com.fioneer.backend.repository.AccumulationRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +16,8 @@ import java.util.stream.Collectors;
 @Service
 public class AnalyticsService {
 
+    private static final Logger log = LoggerFactory.getLogger(AnalyticsService.class);
+
     private final AccumulationRepository accumulationRepository;
 
     public AnalyticsService(AccumulationRepository accumulationRepository) {
@@ -22,6 +26,7 @@ public class AnalyticsService {
 
     @Transactional(readOnly = true)
     public List<StatusAverageDTO> getAverageSumInsuredByStatus() {
+        log.debug("Fetching average sum insured by status");
         List<Object[]> results = accumulationRepository.getAverageSumInsuredByStatus();
         return results.stream()
                 .map(result -> new StatusAverageDTO(
@@ -33,6 +38,7 @@ public class AnalyticsService {
 
     @Transactional(readOnly = true)
     public List<DailyCountDTO> getDailyAccumulationCounts() {
+        log.debug("Fetching daily accumulation counts");
         List<Object[]> results = accumulationRepository.countAccumulationsByDate();
         return results.stream()
                 .filter(result -> result[0] != null)

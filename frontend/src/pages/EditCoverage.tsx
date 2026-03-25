@@ -48,7 +48,10 @@ export const EditCoverage = () => {
       setName(coverageData.name)
       setSumInsured(coverageData.sumInsured.toString())
       setAccumulationId(coverageData.accumulationId)
-      setAccumulations(accumulationsResponse.content)
+      // Only show accumulations with matching Class of Business
+      setAccumulations(accumulationsResponse.content.filter(
+        (acc) => acc.classOfBusiness === coverageData.classOfBusiness
+      ))
     } catch (err) {
       console.error('Failed to load data:', err)
       setError('Failed to load coverage data')

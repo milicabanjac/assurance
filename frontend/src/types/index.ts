@@ -29,7 +29,6 @@ export interface Coverage {
   sumInsured: number;
   classOfBusiness: ClassOfBusiness;
   accumulationId: number;
-  accumulationName?: string;
 }
 
 export interface CreateAccumulationRequest {

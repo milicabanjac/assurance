@@ -7,6 +7,8 @@ import com.fioneer.backend.model.Accumulation;
 import com.fioneer.backend.model.AccumulationStatus;
 import com.fioneer.backend.model.ClassOfBusiness;
 import com.fioneer.backend.repository.AccumulationRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -18,6 +20,8 @@ import java.util.stream.Collectors;
 @Service
 public class AccumulationService {
 
+    private static final Logger log = LoggerFactory.getLogger(AccumulationService.class);
+
     private final AccumulationRepository accumulationRepository;
 
     public AccumulationService(AccumulationRepository accumulationRepository) {
@@ -26,7 +30,9 @@ public class AccumulationService {
 
     @Transactional
     public AccumulationDTO createAccumulation(CreateAccumulationRequest request) {
+        log.info("Creating accumulation with name: {}", request.getName());
         if (accumulationRepository.existsByName(request.getName())) {
+            log.warn("Accumulation with name '{}' already exists", request.getName());
             throw new IllegalArgumentException("Accumulation with name '" + request.getName() + "' already exists");
         }
 
@@ -38,6 +44,7 @@ public class AccumulationService {
         );
 
         accumulation = accumulationRepository.save(accumulation);
+        log.info("Created accumulation with id: {}", accumulation.getId());
         return convertToDTO(accumulation);
     }
 
@@ -55,6 +62,7 @@ public class AccumulationService {
 
     @Transactional(readOnly = true)
     public AccumulationDTO getAccumulationById(Long id) {
+        log.debug("Fetching accumulation with id: {}", id);
         Accumulation accumulation = accumulationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Accumulation not found with id: " + id));
         return convertToDTOWithCoverages(accumulation);
@@ -62,20 +70,33 @@ public class AccumulationService {
 
     @Transactional
     public void deleteAccumulation(Long id) {
+        log.info("Deleting accumulation with id: {}", id);
         if (!accumulationRepository.existsById(id)) {
+            log.warn("Accumulation not found with id: {}", id);
             throw new IllegalArgumentException("Accumulation not found with id: " + id);
         }
         accumulationRepository.deleteById(id);
+        log.info("Deleted accumulation with id: {}", id);
     }
 
     @Transactional
     public AccumulationDTO updateAccumulation(Long id, CreateAccumulationRequest request) {
+        log.info("Updating accumulation with id: {}", id);
         Accumulation accumulation = accumulationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Accumulation not found with id: " + id));
 
         if (!accumulation.getName().equals(request.getName()) &&
             accumulationRepository.existsByName(request.getName())) {
+            log.warn("Cannot rename accumulation {}: name '{}' already in use", id, request.getName());
             throw new IllegalArgumentException("Accumulation with name '" + request.getName() + "' already exists");
+        }
+
+        if (request.getClassOfBusiness() != null &&
+            request.getClassOfBusiness() != accumulation.getClassOfBusiness()) {
+            log.warn("Cannot change class of business for accumulation {}: CoB is immutable after creation", id);
+            throw new IllegalArgumentException(
+                "Class of business cannot be changed after creation. Current value: " + accumulation.getClassOfBusiness()
+            );
         }
 
         accumulation.setName(request.getName());
@@ -113,19 +134,8 @@ public class AccumulationService {
     private AccumulationDTO convertToDTOWithCoverages(Accumulation accumulation) {
         AccumulationDTO dto = convertToDTOWithSummary(accumulation);
         dto.setCoverages(accumulation.getCoverages().stream()
-                .map(this::convertCoverageToDTO)
+                .map(CoverageDTO::from)
                 .collect(Collectors.toList()));
-        return dto;
-    }
-
-    private CoverageDTO convertCoverageToDTO(com.fioneer.backend.model.Coverage coverage) {
-        CoverageDTO dto = new CoverageDTO();
-        dto.setId(coverage.getId());
-        dto.setName(coverage.getName());
-        dto.setSumInsured(coverage.getSumInsured());
-        dto.setClassOfBusiness(coverage.getClassOfBusiness());
-        dto.setAccumulationId(coverage.getAccumulation().getId());
-        dto.setAccumulationName(coverage.getAccumulation().getName());
         return dto;
     }
 }

@@ -37,8 +37,6 @@ export const CreateAccumulation = () => {
     try {
       setLoading(true)
       setError('')
-      console.log('Creating accumulation:', { name: name.trim(), classOfBusiness, status, description: description.trim() || undefined })
-      
       const created = await accumulationsApi.create({
         name: name.trim(),
         classOfBusiness,
@@ -46,7 +44,6 @@ export const CreateAccumulation = () => {
         description: description.trim() || undefined
       })
       
-      console.log('Accumulation created successfully:', created)
       setSuccess(`Accumulation "${created.name}" created successfully!`)
       setTimeout(() => navigate('/accumulations', { state: { refresh: Date.now() } }), 1500)
     } catch (err: any) {
